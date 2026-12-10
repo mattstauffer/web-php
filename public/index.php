@@ -337,7 +337,7 @@ $first = true; foreach ($examples as $id => $example):
         </div>
       </section>
 
-      <section id="release" class="section" aria-labelledby="release-heading">
+      <section id="release" class="section section--roomy" aria-labelledby="release-heading">
         <div class="container">
           <div class="section-intro section-intro--split">
             <h2 id="release-heading" class="section-title">Always improving.</h2>
@@ -405,7 +405,7 @@ $first = true; foreach ($examples as $id => $example):
         </div>
       </section>
 
-      <section id="start" class="section" aria-labelledby="start-heading">
+      <section id="start" class="section section--roomy" aria-labelledby="start-heading">
         <div class="container">
           <div class="section-intro section-intro--split">
             <div>
