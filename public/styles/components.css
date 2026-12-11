@@ -332,6 +332,19 @@ body::after {
 }
 
 @media (min-width: 64rem) {
+    html {
+        scroll-padding-top: 7.5rem;
+    }
+    .site-header {
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(8px);
+        transition: transform .25s ease;
+    }
+    /* Keep it visible while a keyboard user is in it. */
+    .site-header--hidden:not(:focus-within) {
+        transform: translateY(-100%);
+    }
     .site-header__nav {
         display: flex;
     }
@@ -410,5 +423,8 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
     .toast {
         animation: none;
+    }
+    .site-header {
+        transition: none;
     }
 }

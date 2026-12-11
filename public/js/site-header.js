@@ -29,6 +29,7 @@
         initSearch();
         initMobileMenu();
         initLanguageSwitcher();
+        initScrollHide();
     });
 
     function initThemeButton() {
@@ -109,6 +110,44 @@
                 menuButton.focus();
             }
         });
+    }
+
+    // Slide the sticky navbar away while scrolling down and bring it back on scroll up.
+    function initScrollHide() {
+        const header = document.querySelector('.site-header');
+
+        if (!header) {
+            return;
+        }
+
+        // Ignore tiny movements so trackpad jitter doesn't flicker the header.
+        const threshold = 8;
+        let lastY = window.scrollY;
+        let ticking = false;
+
+        function update() {
+            const y = window.scrollY;
+            const delta = y - lastY;
+
+            if (y <= header.offsetHeight) {
+                header.classList.remove('site-header--hidden');
+            } else if (Math.abs(delta) >= threshold) {
+                header.classList.toggle('site-header--hidden', delta > 0);
+            } else {
+                ticking = false;
+                return;
+            }
+
+            lastY = y;
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(update);
+            }
+        }, { passive: true });
     }
 
     // The language switcher navigates as soon as a language is picked.
