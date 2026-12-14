@@ -23,6 +23,8 @@
         --muted: #6a6573;
         /* The classic php.net blue, used by the header bar. */
         --brand: #4f5b93;
+        /* PHP logos: the logo's own dark blue, or white in dark mode where the blue is too dark to read. */
+        --brand-fg: #474a8a;
         /*
          * The primary purple accent, the same in dark and light themes;
          * every other purple below is mixed from it.
@@ -60,6 +62,7 @@
         --muted: #b6bac6;
         /* Light enough for small text on the dark cards to meet 4.5:1 contrast. */
         --accent-fg: color-mix(in oklab, var(--accent), white 40%);
+        --brand-fg: var(--ink);
         --accent-strong: color-mix(in oklab, var(--accent), white 65%);
         /* Blue from --brand rather than purple; purple is kept for accents. */
         --tint: color-mix(in oklab, var(--brand) 20%, var(--paper));

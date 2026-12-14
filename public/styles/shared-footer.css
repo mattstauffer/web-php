@@ -317,6 +317,16 @@
     background-color: var(--accent-hover);
 }
 
+/* The PHP logo and elephpant are identity marks, so they take the brand colour rather than the accent. */
+.design-2026 .php-footer .footer-logo svg,
+.design-2026 .php-footer .footer-elephpant svg {
+    color: var(--brand-fg);
+}
+
+.design-2026 .php-footer .footer-elephpant:hover svg {
+    color: color-mix(in oklab, var(--brand-fg), var(--accent) 35%);
+}
+
 .design-2026 .php-footer .footer-container {
     width: auto;
     max-width: var(--page-width);
