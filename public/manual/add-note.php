@@ -9,7 +9,7 @@ include __DIR__ . '/spam_challenge.php';
 
 use phpweb\UserNotes\UserNote;
 
-site_header("Add Manual Note", ['css' => 'add-note.css']);
+site_header("Add Manual Note", ['css' => 'add-note.css', 'classic' => true]);
 
 // Copy over "sect", "redirect" and "repo" from GET to POST
 if (empty($_POST['sect']) && isset($_GET['sect'])) {

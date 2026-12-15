@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 }
 else {
   // Site header
-  site_header("Vote On User Notes");
+  site_header("Vote On User Notes", ["classic" => true]);
   $headerset = true;
 
   if (!empty($_REQUEST['id']) && !empty($_REQUEST['page']) && ($N = manual_notes_load($_REQUEST['page'])) && array_key_exists($_REQUEST['id'], $N) && !empty($_REQUEST['vote']) && ($_REQUEST['vote'] === 'up' || $_REQUEST['vote'] === 'down')) {
@@ -146,7 +146,7 @@ if ($error) {
       </div>
 EOL;
 if (!$headerset) {
-  site_header("Error - Voting");
+  site_header("Error - Voting", ["classic" => true]);
   $headerset = true;
 }
 ?>
@@ -182,7 +182,7 @@ if (!$headerset) {
   }
 }
 if ($thankyou) {
-  site_header("Thank you for voting!");
+  site_header("Thank you for voting!", ["classic" => true]);
   $headerset = true;
 ?>
  <div class="container" id="notes-dialog" style="width: 100%; padding: 15px; margin: auto;">

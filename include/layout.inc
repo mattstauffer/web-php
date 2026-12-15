@@ -339,14 +339,20 @@ function news_archive_sidebar(): void
 {
     global $SIDEBAR_DATA;
     $SIDEBAR_DATA = '
-<h3 class="announcements">Archives by year</h3>
-
+<div class="panel">
+  <div class="headline">Archives by year</div>
+  <div class="body">
+    <ul>
 ';
     for ($i = date("Y"); $i >= 1998; $i--) {
         $pagename = "archive/$i.php";
-        $classname = ($pagename == $_SERVER['BASE_PAGE'] ? " active" : '');
-        $SIDEBAR_DATA .= "<p class='panel{$classname}'><a href=\"/{$pagename}\">{$i}</a></p>\n";
+        $current = ($pagename == $_SERVER['BASE_PAGE'] ? ' class="active"' : '');
+        $SIDEBAR_DATA .= "      <li><a href=\"/{$pagename}\"{$current}>{$i}</a></li>\n";
     }
+    $SIDEBAR_DATA .= '    </ul>
+  </div>
+</div>
+';
 }
 
 // Get Last-Modified timestamp for a year's archive page:
@@ -461,21 +467,25 @@ function site_header(?string $title = NULL, array $config = []): void
         "current" => "",
         "meta-navigation" => [],
         'classes' => '',
-        // true for the classic design, which most pages still use; false for
-        // current design pages, which use the new header and layouts.
-        // 'layout_span' is only used by the classic design.
-        'classic' => true,
+        // true for the classic design
+        'classic' => false,
+        // 'layout_span' is only used by the classic design
         'layout_span' => 9,
-        // For the current design: 'content' wraps the page in the content
-        // layout (see content-layout.inc) and implies 'classic' => false;
-        // 'custom' is for pages that render their own (the homepage and the
-        // release pages).
-        'layout' => 'custom',
+        // 'content' wraps the page in the content layout (see
+        // content-layout.inc); 'custom' is for pages that render their own
+        // (the homepage and the release pages).
+        'layout' => 'content',
         // For the 'content' layout: a sidebar, placed below the body on
         // smaller devices. With 'sidebar_type' => 'nav' (e.g. for a table of
-        // contents), it is placed above the body on mobile, collapsed.
+        // contents), it is placed above the body on mobile, collapsed, behind a
+        // 'sidebar_label' toggle ('On this page' by default).
         'sidebar' => '',
         'sidebar_type' => '',
+        'sidebar_label' => '',
+        // Also for the 'content' layout: links shown above the title, and
+        // false to leave the title out (for pages whose body starts with its own).
+        'breadcrumbs' => [],
+        'page_title' => true,
         "cache" => false,
         'cache_control' => false,
         "headsup" => "",
@@ -501,9 +511,6 @@ META
     ];
 
     $config = array_merge($defaults, $config);
-    if ($config['layout'] === 'content') {
-        $config['classic'] = false;
-    }
     site_is_classic($config['classic']);
     // The classic design brings its own layout.
     site_layout($config['classic'] ? 'custom' : $config['layout']);
@@ -524,12 +531,12 @@ META
     require __DIR__ . "/header.inc";
 }
 /**
- * Whether the current page uses the classic design (most pages, for now).
+ * Whether the current page uses the classic design.
  * site_header() sets it, so site_footer() can match.
  */
 function site_is_classic(?bool $classic = null): bool
 {
-    static $current = true;
+    static $current = false;
 
     if ($classic !== null) {
         $current = $classic;
@@ -544,7 +551,7 @@ function site_is_classic(?bool $classic = null): bool
  */
 function site_layout(?string $layout = null): string
 {
-    static $current = 'custom';
+    static $current = 'content';
 
     if ($layout !== null) {
         $current = $layout;

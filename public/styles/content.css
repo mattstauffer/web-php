@@ -1,11 +1,9 @@
 /*
- * Generic content pages in the 2026 style:
+ * The standard page layout (see include/content-layout.inc):
  * a title band, a body column and an optional sidebar.
  *
- * To opt a page in, pass ['layout' => 'content', ...] to the second parameter
- * of site_header():
- *
- * site_header($title, ['layout' => 'content'])
+ * Every page uses it unless it passes ['layout' => 'custom'] to site_header(),
+ * or uses the classic design (the manual, for now, via ['classic' => true]).
  */
 
 /* --- Tokens ------------------------------------------------------------- */
@@ -92,6 +90,10 @@
     .page-layout > .page-sidebar {
         grid-column: 2;
         grid-row: 1;
+    }
+
+    /* Navigation stays in reach as you scroll; other sidebars scroll with the page. */
+    .page-layout > .page-sidebar-nav {
         position: sticky;
         top: 2rem;
     }
@@ -111,7 +113,67 @@
     }
 }
 
-/* --- Body: Expecting plain HTML, style for 2026 style ---------------------------------- */
+/* A navigation sidebar sticks beside the body, so one taller than the window
+   scrolls on its own (and a long navigation list scrolls inside its panel). */
+@media (min-width: 64rem) {
+    .page-layout > .page-sidebar-nav {
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .page-sidebar-nav .panel > .body {
+        max-height: calc(100vh - 10rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    /* Set long lists of links tighter (no need for touch-sized targets here). */
+    .page-sidebar.page-sidebar-nav .body li {
+        padding-block: .125rem;
+    }
+}
+
+/* Without a title (e.g. the manual, whose pages start with their own), the
+   band is just the breadcrumbs. */
+.page-header.page-header--compact {
+    padding-block: 1.25rem;
+}
+
+.breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: .875rem;
+    line-height: 1.25rem;
+    color: var(--muted);
+}
+
+.page-header--compact .breadcrumbs ol {
+    margin-bottom: 0;
+}
+
+.breadcrumbs li + li::before {
+    content: "/";
+    margin-right: .5rem;
+    color: var(--draft);
+}
+
+.breadcrumbs a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+    color: var(--accent-fg);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* --- Body: plain HTML ------------------------------------------------------ */
 
 .content {
     min-width: 0;
@@ -525,6 +587,8 @@
 }
 
 .page-sidebar .panel {
+    /* Keep full height, so a long navigation sidebar scrolls instead. */
+    flex-shrink: 0;
     margin: 0;
     padding: 1.25rem 1.5rem;
     border: 1px solid var(--line);
@@ -568,9 +632,13 @@
     color: var(--draft);
 }
 
-.page-sidebar .body li a {
-    display: block;
+/* The spacing is on the item, not the link, so a link in a sentence (e.g. "Add
+   ?json to the url") stays in it, and the bullet stays on a wrapped one's first line. */
+.page-sidebar .body li {
     padding: .5rem 0;
+}
+
+.page-sidebar .body li a {
     color: var(--muted);
     text-decoration: none;
 }
@@ -613,6 +681,23 @@
 
 .page-sidebar p.panel + p.panel > a:first-child {
     border-top: 1px solid var(--line);
+}
+
+.page-sidebar .body li a.active {
+    color: var(--accent-fg);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.page-sidebar .body li:has(> a.active)::marker {
+    color: var(--accent);
+}
+
+.page-sidebar .page-sidebar-subhead {
+    margin: 1rem 0 .25rem;
+    color: var(--ink);
+    font-weight: 500;
 }
 
 /* --- Navigation sidebar: collapsible above the body on smaller devices ---- */
@@ -795,3 +880,83 @@
     background: color-mix(in srgb, var(--accent-fg) 15%, transparent);
     color: var(--accent-strong);
 }
+
+/* --- News items (the news archive, via print_news()) ---------------------- */
+
+.content .newsItem {
+    display: flow-root;
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--line);
+}
+
+.content .newsItem .title {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: .25rem;
+}
+
+.content .newsItem .newstitle {
+    margin: 0;
+}
+
+.content .newsItem .newstitle a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.content .newsItem .newstitle a:hover {
+    color: var(--link-hover);
+    text-decoration: underline;
+}
+
+.content .newsItem .newsdate {
+    font-family: var(--font-mono);
+    font-size: .8125rem;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+
+.content .newsentry__badge {
+    display: inline-block;
+    margin-right: .5rem;
+    padding: .125rem .5rem;
+    border: 1px solid color-mix(in srgb, var(--security) 25%, transparent);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--security) 10%, transparent);
+    color: var(--security);
+    font-size: .75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    vertical-align: middle;
+}
+
+.content .newsImage:empty {
+    display: none;
+}
+
+.content .newsImage a {
+    display: block;
+    margin-top: 1rem;
+}
+
+.content .newsImage img {
+    max-width: min(100%, 22rem);
+}
+
+@media (min-width: 40rem) {
+    .content .newsImage a {
+        float: right;
+        margin: .25rem 0 1rem 1.5rem;
+    }
+}
+
+/* The archive's intro is followed by a rule, which the first item already draws. */
+.content hr + .newsItem {
+    margin-top: 0;
+    padding-top: 1.5rem;
+    border-top: 0;
+}
+

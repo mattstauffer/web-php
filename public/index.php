@@ -69,7 +69,6 @@ $yearsOpen = (int) date('Y') - 1995;
 site_header(null, [
     'current' => 'home',
     'description' => 'Build websites, APIs, and applications with PHP: a modern, open source language with mature tools and a global community.',
-    'classic' => false,
     'layout' => 'custom',
     'css' => ['homepage.css'],
     'js_files' => ['js/homepage.js'],

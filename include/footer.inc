@@ -2,9 +2,9 @@
 
 use phpweb\ProjectGlobals;
 
-// Current design pages close their layout (if site_header() opened one), then
-// get the footer, the search modal and the closing tags. Classic design pages
-// get the classic layout's below instead.
+// Pages close their layout (if site_header() opened one), then get the footer,
+// the search modal and the closing tags. Classic design pages get the classic
+// layout's below instead.
 if (!site_is_classic()) {
     if (site_layout() === 'content') {
         // Deprecated: content layout pages pass 'sidebar' to site_header().

@@ -21,7 +21,6 @@ site_header(
     'Getting Help',
     [
         'current' => 'help',
-        'layout' => 'content',
         'sidebar' => $SIDEBAR_DATA,
         'sidebar_type' => 'nav',
     ],

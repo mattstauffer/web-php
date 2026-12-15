@@ -1,6 +1,6 @@
 /*
- * Components shared by current design pages (currently the homepage and the
- * release pages): the site header, buttons, links, code colors and so on.
+ * Components shared by every page (but classic design pages, i.e. the manual,
+ * for now): the site header, buttons, links, code colors and so on.
  *
  * Loaded after /styles/base.css (tokens, reset, .sr-only) and before the
  * page's own stylesheet, which can build on or override anything here.

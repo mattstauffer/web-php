@@ -1,40 +1,65 @@
 <?php
 /**
- * The generic content layout of the current design:
+ * The site's standard page layout:
  * - a top title band
  * - a left-side body column (top-side, on smaller devices)
  * - an optional sidebar (right-side; below the body on smaller devices, or
  *   above it, collapsed, for a navigation sidebar like a table of contents)
- * 
- * Contents of this layout are styled by /styles/content.css.
- * 
- * Pages opt in to using this version by passing a param to site_header:
- * 
- * site_header($title, ['layout' => 'content'])
+ *
+ * site_header() uses it unless a page renders its own layout (e.g. the home
+ * page and release pages):
+ *
+ * site_header($title, ['layout' => 'custom'])
  *
  * Sidebars are passed to site_header() too:
  *
- * site_header($title, ['layout' => 'content', 'sidebar' => $html])
- * site_header($title, ['layout' => 'content', 'sidebar' => $html, 'sidebar_type' => 'nav'])
+ * site_header($title, ['sidebar' => $html])
+ * site_header($title, ['sidebar' => $html, 'sidebar_type' => 'nav'])
+ * site_header($title, [..., 'sidebar_type' => 'nav', 'sidebar_label' => 'Archives by year'])
  *
  * (Passing 'sidebar' to site_footer() still works, but is deprecated.)
  */
 
-function content_layout_open(string $title, string $sidebar = '', string $sidebarType = ''): void
+/**
+ * @param array<string, mixed> $config site_header()'s config: 'sidebar',
+ *   'sidebar_type', 'sidebar_label', 'breadcrumbs' (a list of ['title' => ...,
+ *   'link' => ...], shown above the title) and 'page_title' (false to leave the
+ *   title out of the band, for pages whose body starts with its own, like the
+ *   manual).
+ */
+function content_layout_open(string $title, array $config = []): void
 {
     $title = htmlspecialchars($title, ENT_QUOTES, 'UTF-8', false);
+    $sidebar = $config['sidebar'] ?? '';
+    $sidebarType = $config['sidebar_type'] ?? '';
+    $sidebarLabel = htmlspecialchars(($config['sidebar_label'] ?? '') ?: 'On this page', ENT_QUOTES, 'UTF-8', false);
+    $breadcrumbs = $config['breadcrumbs'] ?? [];
+    $showTitle = ($config['page_title'] ?? true) !== false;
 ?>
   <div class="content-page">
-    <header class="page-header">
+<?php if ($breadcrumbs || $showTitle): ?>
+    <header class="page-header<?= $showTitle ? '' : ' page-header--compact' ?>">
       <div class="container">
+<?php if ($breadcrumbs): ?>
+        <nav class="breadcrumbs">
+          <ol>
+<?php foreach ($breadcrumbs as $crumb): ?>
+            <li><a href="<?= htmlspecialchars($crumb['link'], ENT_QUOTES, 'UTF-8', false) ?>"><?= $crumb['title'] ?></a></li>
+<?php endforeach; ?>
+          </ol>
+        </nav>
+<?php endif; ?>
+<?php if ($showTitle): ?>
         <h1 class="page-title"><?= $title ?></h1>
+<?php endif; ?>
       </div>
     </header>
+<?php endif; ?>
     <div class="container page-layout">
 <?php if ($sidebar !== '' && $sidebarType === 'nav'): ?>
-      <nav class="page-sidebar page-sidebar-nav" aria-label="On this page">
+      <nav class="page-sidebar page-sidebar-nav" aria-label="<?= $sidebarLabel ?>">
         <details class="page-sidebar-toggle" open>
-          <summary>On this page</summary>
+          <summary><?= $sidebarLabel ?></summary>
           <div class="page-sidebar-body">
             <?= $sidebar ?>
           </div>

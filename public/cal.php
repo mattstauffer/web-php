@@ -5,7 +5,6 @@ require_once __DIR__ . '/../include/prepend.inc';
 $site_header_config = [
     "current" => "community",
     "css" => ['calendar.css'],
-    "layout_span" => 12,
 ];
 
 /*

@@ -5,7 +5,7 @@ use phpweb\I18n\Languages;
 $_SERVER['BASE_PAGE'] = 'manual/help-translate.php';
 require_once __DIR__ . '/../../include/prepend.inc';
 require_once __DIR__ . '/../../include/shared-manual.inc';
-site_header("Help translate the PHP Manual");
+site_header("Help translate the PHP Manual", ["classic" => true]);
 ?>
 
 <h3>Looking for a translation?</h3>

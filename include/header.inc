@@ -2,9 +2,7 @@
 
 use phpweb\ProjectGlobals;
 
-// The shared stylesheets and scripts; pages add theirs via 'css' and
-// 'js_files'. Classic design pages (see site_header()) bring the classic ones
-// instead.
+// Shared stylesheets and scripts; pages add theirs via 'css' and 'js_files'.
 $isClassic = site_is_classic();
 
 $css_files = $isClassic ? [
@@ -33,7 +31,6 @@ if (array_intersect(['base.css', '/styles/base.css'], $css_files)) {
     array_unshift($css_files, '/fonts/Inter/inter.css', '/fonts/IBM-Plex-Mono/plex-mono.css');
 }
 
-// Every page uses the fancy footer (see footer.inc and fancy_footer()).
 $css_files[] = '/styles/shared-footer.css';
 
 $CSS = [];
@@ -101,10 +98,6 @@ if (!isset($config["languages"])) {
 
   <title><?php echo $title ?></title>
 
-  <?php foreach($CSS as $filename => $modified): ?>
-    <link rel="stylesheet" type="text/css" href="/cached.php?t=<?php echo $modified?>&amp;f=<?php echo $filename?>" media="screen">
-  <?php endforeach ?>
-
  <link rel="icon" type="image/svg+xml" sizes="any" href="<?php echo $MYSITE ?>favicon.svg?v=2">
  <link rel="icon" type="image/png" sizes="196x196" href="<?php echo $MYSITE ?>favicon-196x196.png?v=2">
  <link rel="icon" type="image/png" sizes="32x32" href="<?php echo $MYSITE ?>favicon-32x32.png?v=2">
@@ -167,7 +160,7 @@ if (!isset($config["languages"])) {
 if (!$isClassic) {
     require __DIR__ . '/site-header.inc';
     if (site_layout() === 'content') {
-        content_layout_open($pageTitle, $config['sidebar'], $config['sidebar_type']);
+        content_layout_open($pageTitle, $config);
     }
     return;
 }

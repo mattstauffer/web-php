@@ -8,9 +8,8 @@
  */
 
 /*
- * The spacing between headings and paragraphs these pages have always had
- * (it used to come from the classic theme-base.css). Kept as low-specificity
- * as it was there, so the rules below still win.
+ * The spacing between headings and paragraphs these pages have always had.
+ * Kept low-specificity, so the rules below still win.
  */
 :where(.release-page main) :is(h1, h2, h3, h4, h5, h6, p) {
     margin-bottom: 1.5rem;

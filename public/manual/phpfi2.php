@@ -1,7 +1,7 @@
 <?php
 $_SERVER['BASE_PAGE'] = 'manual/phpfi2.php';
 require_once __DIR__ . '/../../include/prepend.inc';
-site_header('PHP/FI Version 2.0 Documentation');
+site_header('PHP/FI Version 2.0 Documentation', ['classic' => true]);
 ?>
 
 <!--

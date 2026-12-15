@@ -312,6 +312,7 @@ function manual_setup($setup): void {
         "cache" => $lastmod,
         'cache_control' => 5 * 60, // 5 minutes
         "description" => $setup["this"][2] ?? null,
+        "classic" => true,
     ];
     site_header($setup["this"][1] . " - Manual", $config);
 
