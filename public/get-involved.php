@@ -18,7 +18,6 @@ $SIDEBAR_DATA = '
 
 site_header("Get Involved", [
     "current" => "community",
-    "layout" => "content",
     "sidebar" => $SIDEBAR_DATA,
     "sidebar_type" => "nav",
 ]);

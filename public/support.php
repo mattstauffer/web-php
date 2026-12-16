@@ -63,7 +63,6 @@ site_header(
     'Community',
     [
         'current' => 'help',
-        'layout' => 'content',
         'sidebar' => $SIDEBAR_DATA,
         'sidebar_type' => 'nav',
     ],

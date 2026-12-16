@@ -24,15 +24,13 @@ $SIDEBAR_DATA = '
 </p>
 ';
 
-site_header("URL Howto", ["current" => "help"]);
+site_header("Navigation Tips &amp; Tricks", ["current" => "help"]);
 function a($href): void {
     global $MYSITE;
     echo '<a href="' . $MYSITE . $href . '">' . $MYSITE . $href . '</a>';
 }
 
 ?>
-
-<h1>Navigation tips & tricks</h1>
 
 <p>
  When using the PHP.net website, there is no need to use

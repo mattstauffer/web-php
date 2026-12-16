@@ -33,7 +33,6 @@ function common_header(string $description): void {
 
     \site_header("PHP 8.5 Release Announcement", [
         'current' => 'release-page',
-        'classic' => false,
         'layout' => 'custom',
         'css' => ['release-page.css'],
         'language_switcher' => $languages,

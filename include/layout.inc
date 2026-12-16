@@ -339,14 +339,20 @@ function news_archive_sidebar(): void
 {
     global $SIDEBAR_DATA;
     $SIDEBAR_DATA = '
-<h3 class="announcements">Archives by year</h3>
-
+<div class="panel">
+  <div class="headline">Archives by year</div>
+  <div class="body">
+    <ul>
 ';
     for ($i = date("Y"); $i >= 1998; $i--) {
         $pagename = "archive/$i.php";
-        $classname = ($pagename == $_SERVER['BASE_PAGE'] ? " active" : '');
-        $SIDEBAR_DATA .= "<p class='panel{$classname}'><a href=\"/{$pagename}\">{$i}</a></p>\n";
+        $current = ($pagename == $_SERVER['BASE_PAGE'] ? ' aria-current="page"' : '');
+        $SIDEBAR_DATA .= "      <li><a href=\"/{$pagename}\"{$current}>{$i}</a></li>\n";
     }
+    $SIDEBAR_DATA .= '    </ul>
+  </div>
+</div>
+';
 }
 
 // Get Last-Modified timestamp for a year's archive page:
@@ -461,24 +467,23 @@ function site_header(?string $title = NULL, array $config = []): void
         "current" => "",
         "meta-navigation" => [],
         'classes' => '',
-        // true for the classic design, which most pages still use; false for
-        // current design pages, which use the new header and layouts.
-        // 'layout_span' is only used by the classic design.
-        'classic' => true,
-        'layout_span' => 9,
-        // For the current design: 'content' wraps the page in the content
-        // layout (see content-layout.inc) and implies 'classic' => false;
-        // 'custom' is for pages that render their own (the homepage and the
-        // release pages).
-        'layout' => 'custom',
+        // 'content' wraps the page in the content layout (see
+        // content-layout.inc); 'custom' is for pages that render their own
+        // (the homepage and the release pages).
+        'layout' => 'content',
         // For the 'content' layout: a sidebar, placed below the body on
         // smaller devices. With 'sidebar_type' => 'nav' (e.g. for a table of
-        // contents), it is placed above the body on mobile, collapsed.
+        // contents), it is placed above the body on mobile, collapsed, behind a
+        // 'sidebar_label' toggle ('On this page' by default).
         'sidebar' => '',
         'sidebar_type' => '',
+        'sidebar_label' => '',
+        // Also for the 'content' layout: links shown above the title, and
+        // false to leave the title out (for pages whose body starts with its own).
+        'breadcrumbs' => [],
+        'page_title' => true,
         "cache" => false,
         'cache_control' => false,
-        "headsup" => "",
         'meta_tags' => <<<META
 <meta name="Description" content="{$meta_description}" />
 
@@ -501,18 +506,9 @@ META
     ];
 
     $config = array_merge($defaults, $config);
-    if ($config['layout'] === 'content') {
-        $config['classic'] = false;
-    }
-    site_is_classic($config['classic']);
-    // The classic design brings its own layout.
-    site_layout($config['classic'] ? 'custom' : $config['layout']);
-
-    $config["headsup"] = get_news_changes();
+    site_layout($config['layout']);
 
     $lang = (new Languages())->convert($config["lang"]);
-    // The third-party extensions manual is not a language, but has its own TOC.
-    $config["toc_lang"] = $config["lang"] === "extensions" ? "extensions" : $lang;
     $curr = $config["current"];
     $classes = $config['classes'];
 
@@ -524,27 +520,12 @@ META
     require __DIR__ . "/header.inc";
 }
 /**
- * Whether the current page uses the classic design (most pages, for now).
- * site_header() sets it, so site_footer() can match.
- */
-function site_is_classic(?bool $classic = null): bool
-{
-    static $current = true;
-
-    if ($classic !== null) {
-        $current = $classic;
-    }
-
-    return $current;
-}
-
-/**
  * The layout the current page uses ('content', or 'custom' when the page
  * renders its own). site_header() sets it, so site_footer() can close it.
  */
 function site_layout(?string $layout = null): string
 {
-    static $current = 'custom';
+    static $current = 'content';
 
     if ($layout !== null) {
         $current = $layout;
@@ -643,111 +624,3 @@ function get_nav_items(): array {
   ];
 }
 
-function get_news_changes()
-{
-    $lastNews = (new NewsHandler())->getLastestNews();
-    if ($lastNews === null) {
-        return false;
-    }
-
-    $date = date_create($lastNews["updated"]);
-    if (isset($_COOKIE["LAST_NEWS"]) && $_COOKIE["LAST_NEWS"] >= $date->getTimestamp()) {
-        return false;
-    }
-
-    /* It is a bug when this happens.. but I don't know where it is coming from */
-    if (!isset($_SERVER["BASE_PAGE"])) {
-        return false;
-    }
-    if ($_SERVER["BASE_PAGE"] == "index.php") {
-        return false;
-    }
-
-    $date->modify("+1 week");
-    if ($date->getTimestamp() > $_SERVER["REQUEST_TIME"]) {
-        $link = preg_replace('~^(http://php.net/|https://www.php.net/)~', '/', $lastNews["link"][0]["href"]);
-        $title = $lastNews["title"];
-        return "<a href='{$link}'>{$title}</a>";
-    }
-    return false;
-}
-
-function doc_toc($lang): void {
-    $file = ProjectGlobals::getPublicRoot() . "/manual/$lang/toc/index.inc";
-    if (!file_exists($file)) {
-        $lang = "en"; // Fallback on English if the translation doesn't exist
-        $file = ProjectGlobals::getPublicRoot() . "/manual/en/toc/index.inc";
-    }
-    require ProjectGlobals::getPublicRoot() . "/manual/$lang/toc/index.inc";
-
-    if ($lang === "extensions") {
-        // The third-party extensions manual (php/doc-extensions) has its own,
-        // smaller set of sections.
-        $extensionsToc = $TOC ?? [];
-
-        echo "<dl>\n";
-        doc_toc_list($lang, $extensionsToc, "langref");
-        echo "</dl>\n";
-
-        echo "<dl>\n";
-        doc_toc_list($lang, $extensionsToc, "extensions");
-        echo "</dl>\n";
-    } else {
-        echo "<dl>\n";
-        doc_toc_list($lang, $TOC, "getting-started");
-        doc_toc_list($lang, $TOC, "langref");
-        echo "</dl>\n";
-
-        echo "<dl>\n";
-        doc_toc_list($lang, $TOC, "security");
-        doc_toc_list($lang, $TOC, "features");
-        echo "</dl>\n";
-
-        echo "<dl>\n";
-        doc_toc_list($lang, $TOC, "funcref");
-        echo "</dl>\n";
-    }
-
-    echo "<dl>\n";
-    echo "<dt>Keyboard Shortcuts</dt>";
-    echo "<dt>?</dt>\n";
-    echo "<dd>This help</dd>\n";
-    echo "<dt>j</dt>\n";
-    echo "<dd>Next menu item</dd>\n";
-    echo "<dt>k</dt>\n";
-    echo "<dd>Previous menu item</dd>\n";
-    echo "<dt>g p</dt>\n";
-    echo "<dd>Previous man page</dd>\n";
-    echo "<dt>g n</dt>\n";
-    echo "<dd>Next man page</dd>\n";
-    echo "<dt>G</dt>\n";
-    echo "<dd>Scroll to bottom</dd>\n";
-    echo "<dt>g g</dt>\n";
-    echo "<dd>Scroll to top</dd>\n";
-    echo "<dt>g h</dt>\n";
-    echo "<dd>Goto homepage</dd>\n";
-    echo "<dt>g s</dt>\n";
-    echo "<dd>Goto search<br>(current page)</dd>\n";
-    echo "<dt>/</dt>\n";
-    echo "<dd>Focus search box</dd>\n";
-    echo "</dl>";
-
-}
-function doc_toc_list($lang, $index, $file): void {
-    include ProjectGlobals::getPublicRoot() . "/manual/$lang/toc/$file.inc";
-
-    doc_toc_title($lang, $index, $file);
-    foreach ($TOC as $entry) {
-        echo "\t<dd><a href='/manual/$lang/{$entry[0]}'>{$entry[1]}</a></dd>\n";
-    }
-}
-function doc_toc_title($lang, $index, $file, $elm = "dt"): void {
-    foreach ($index as $entry) {
-        if ($entry[0] == "$file.php") {
-            $link = $entry[0];
-            $title = $entry[1];
-            break;
-        }
-    }
-    echo "<$elm><a href='/manual/$lang/$link'>$title</a></$elm>\n";
-}

@@ -5,7 +5,6 @@
  */
 (() => {
     const root = document.documentElement;
-    // Shares its storage key and toggle behavior with the theme switcher in common.js.
     const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
     let theme = 'system';
 

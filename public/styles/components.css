@@ -1,6 +1,6 @@
 /*
- * Components shared by current design pages (currently the homepage and the
- * release pages): the site header, buttons, links, code colors and so on.
+ * Components shared by every page: the site header, buttons, links, code
+ * colors and so on.
  *
  * Loaded after /styles/base.css (tokens, reset, .sr-only) and before the
  * page's own stylesheet, which can build on or override anything here.
@@ -345,6 +345,33 @@ body::after {
 .mobile-menu a:hover {
     background: var(--tint);
     color: var(--accent-fg);
+}
+
+/* Shrink nav buttons on smaller devices */
+@media (width < 40rem) {
+    .site-header__logo {
+        width: 3.5rem;
+        height: 1.75rem;
+    }
+
+    .site-header__actions {
+        gap: .375rem;
+    }
+
+    .icon-button {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .language-select__control {
+        height: 2.25rem;
+        max-width: 8rem;
+        padding-inline: .625rem 1.75rem;
+    }
+
+    .language-select__chevron {
+        right: .5rem;
+    }
 }
 
 @media (min-width: 64rem) {

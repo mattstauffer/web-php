@@ -88,7 +88,6 @@ site_header("Downloads &amp; Installation Instructions",
             ],
         ],
         "current" => "downloads",
-        "layout" => "content",
         "sidebar" => $SIDEBAR_DATA,
         "css" => [
             "prism.css",

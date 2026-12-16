@@ -10,10 +10,8 @@ $SIDEBAR_DATA = '
  lists</a> on their own pages.
 </p>
 ';
-site_header("Unsubscribing", ["current" => "community"]);
+site_header("Unsubscribing From a Mailing List", ["current" => "community"]);
 ?>
-
-<h1>Unsubscribing From a Mailing List</h1>
 
 <div class="tip">
 <p class="tip">
