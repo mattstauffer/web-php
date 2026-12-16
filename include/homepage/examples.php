@@ -51,7 +51,7 @@ PHP,
     ],
     'streams' => [
         'file' => 'stream_large_dataset.php',
-        'description' => 'Generators walk a file larger than memory, one record at a time.',
+        'description' => 'Generators walk a file larger than memory, one record at a time, so memory use stays flat however large the file grows.',
         'code' => <<<'PHP'
 <?php
 // Read a compressed event log, one record at a time.
@@ -161,12 +161,66 @@ PHP,
         'command' => 'extension_installed {"extension":"json"}',
         'output' => 'true',
     ],
+    'secrets' => [
+        'file' => 'decrypt_contact.php',
+        'description' => 'Authenticated encryption and input validation, built in: tampered data or a wrong key throws instead of returning garbage.',
+        'code' => <<<'PHP'
+<?php
+// Decrypt a secret, reject tampering, and validate what's inside.
+
+final readonly class Vault
+{
+    private string $key;
+
+    public function __construct(#[SensitiveParameter] string $encodedKey)
+    {
+        $this->key = base64_decode($encodedKey, strict: true) ?: '';
+
+        if (strlen($this->key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+            throw new InvalidArgumentException('Expected a 256-bit key');
+        }
+    }
+
+    public function decrypt(string $blob): string
+    {
+        // A random nonce, then the ciphertext with its authentication tag.
+        $nonce = substr($blob, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        $ciphertext = substr($blob, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+
+        if (strlen($ciphertext) < SODIUM_CRYPTO_SECRETBOX_MACBYTES) {
+            throw new RuntimeException('Encrypted data is too short');
+        }
+
+        $plaintext = sodium_crypto_secretbox_open($ciphertext, $nonce, $this->key);
+
+        if ($plaintext === false) {
+            throw new RuntimeException('Wrong key or tampered data');
+        }
+
+        return $plaintext;
+    }
+}
+
+$vault = new Vault(getenv('CONTACT_KEY') ?: '');
+$blob = file_get_contents('contact.enc')
+    ?: throw new RuntimeException('Cannot read contact.enc');
+
+$email = filter_var(
+    $vault->decrypt($blob),
+    FILTER_VALIDATE_EMAIL,
+    FILTER_NULL_ON_FAILURE,
+) ?? throw new UnexpectedValueException('Not an email address');
+
+echo $email;
+PHP,
+        'command' => 'php decrypt_contact.php',
+        'output' => 'ada@example.com',
+    ],
     'controller' => [
         'file' => 'UserController.php',
-        'description' => 'Attributes, typed properties, and constructor injection; a whole JSON endpoint in one class.',
+        'description' => 'Attributes, constructor injection, and a prepared PDO query; a whole database-backed JSON endpoint in one class.',
         'requires' => ['symfony/http-foundation', 'symfony/routing', 'symfony/http-kernel'],
         'imports' => <<<'PHP'
-use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
@@ -178,19 +232,19 @@ PHP,
 class UserController
 {
     public function __construct(
-        private readonly UserRepository $users,
+        private readonly PDO $db,
     ) {}
 
     #[Route('/users/{id}', methods: ['GET'])]
     public function show(int $id): JsonResponse
     {
-        $user = $this->users->find($id)
-            ?? throw new NotFoundHttpException();
+        $query = $this->db->prepare('SELECT id, name FROM users WHERE id = ?');
+        $query->execute([$id]);
 
-        return new JsonResponse([
-            'id' => $user->id,
-            'name' => $user->name,
-        ]);
+        $user = $query->fetch(PDO::FETCH_ASSOC)
+            ?: throw new NotFoundHttpException();
+
+        return new JsonResponse($user);
     }
 }
 PHP,
