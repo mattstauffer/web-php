@@ -166,6 +166,26 @@
         overscroll-behavior: contain;
     }
 
+    .page-sidebar-nav .page-sidebar-body:has(> .page-sidebar-jump) {
+        max-height: calc(100vh - var(--sticky-header, 0px) - 4rem);
+    }
+
+    .page-sidebar-nav .page-sidebar-jump ~ .panel {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 1;
+        min-height: 10rem;
+    }
+
+    .page-sidebar-nav .page-sidebar-jump > .body {
+        max-height: none;
+    }
+
+    .page-sidebar-nav .page-sidebar-jump ~ .panel > .body {
+        min-height: 0;
+        max-height: none;
+    }
+
     /* Set long lists of links tighter (no need for touch-sized targets here). */
     .page-sidebar.page-sidebar-nav .body li {
         padding-block: .125rem;
